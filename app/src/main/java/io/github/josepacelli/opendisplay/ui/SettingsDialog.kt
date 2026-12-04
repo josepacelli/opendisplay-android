@@ -147,7 +147,7 @@ fun SettingsDialog(receiver: PhoneReceiver, initialTab: Int = SETTINGS_TAB_GENER
     val addressHint = remember { receiver.localAddressHint() }
     val addressUnavailableMessage = remember { receiver.addressUnavailableMessage() }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val screenColor = MaterialTheme.colorScheme.background
         Surface(modifier = Modifier.fillMaxSize(), color = screenColor) {
             Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
