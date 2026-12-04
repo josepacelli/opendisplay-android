@@ -73,10 +73,11 @@
     <string name="update_check_button">Google Playでアップデートを確認</string>
     <string name="about_close">閉じる</string>
 
-    <string-array name="changelog_v1_0_64">
-        <item>見た目を整えました。待機画面にフレーム付きのステータスパネルとレーダーのパルスを追加し、パフォーマンスHUD、フローティングメニュー、設定に細い枠線を付けました。</item>
+    <string-array name="changelog_v1_0_65">
+        <item>設定画面もアプリの他の画面と同じく全画面で表示されるようになり、アプリのサイズが少し小さくなりました。</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>見た目を整えました。待機画面にフレーム付きのステータスパネルとレーダーのパルスを追加し、パフォーマンスHUD、フローティングメニュー、設定に細い枠線を付けました。</item>
         <item>1本指でのスクロールを設定でオン／オフできるようになりました。</item>
         <item>Wi-Fiハードウェアのない端末でもアプリをインストールできるようになりました。</item>
         <item>アップデートはGoogle Play経由になりました。新しいバージョンが出ると、アプリを開いたときにPlayが案内します。設定 > アプリについて にPlayのアプリページを開くボタンがあります。</item>
