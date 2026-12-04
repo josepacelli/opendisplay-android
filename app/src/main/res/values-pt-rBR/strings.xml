@@ -73,10 +73,11 @@
     <string name="update_check_button">Procurar atualizações no Google Play</string>
     <string name="about_close">Fechar</string>
 
-    <string-array name="changelog_v1_0_64">
-        <item>Visual refinado: painel de status com moldura e pulso de radar na tela de espera, e contornos finos no HUD de desempenho, no menu flutuante e nas configurações.</item>
+    <string-array name="changelog_v1_0_65">
+        <item>As configurações agora ocupam a tela inteira como o resto do app, e o app ficou um pouco menor.</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>Visual refinado: painel de status com moldura e pulso de radar na tela de espera, e contornos finos no HUD de desempenho, no menu flutuante e nas configurações.</item>
         <item>Rolar com um dedo agora é uma opção nas Configurações.</item>
         <item>Aparelhos sem hardware de Wi-Fi agora podem instalar o app.</item>
         <item>As atualizações agora vêm pelo Google Play: quando sai uma versão nova, o Play oferece assim que você abre o app. Em Configurações > Sobre há um botão que abre a página do app no Play.</item>
