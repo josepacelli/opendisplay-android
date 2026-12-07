@@ -12,14 +12,17 @@ Organized by file, in source order.
 - **`notificationPermissionLauncher`** (no-op result handler): if denied, the foreground service
   still runs fine — only its persistent notification (status/version/disconnect, see #22)
   silently won't show, same as before this permission request existed.
-- **`checkPlayUpdate`** (Play In-App Updates, #208): the app ships on Google Play, so updates go
-  through Play. A self-updater that downloads the APK from GitHub (#206) needs
-  `REQUEST_INSTALL_PACKAGES`, which Play rejected on upload, and Play forbids a store app updating
-  itself from outside the store anyway. On an install that didn't come from Play (GitHub APK,
-  `adb`) the `appUpdateInfo` task just fails and nothing happens — those users update from the
-  releases page as before. IMMEDIATE, not FLEXIBLE: a flexible update finishes by restarting the
-  app, which would cut a live Mac session; the immediate flow runs at launch, before any session.
-  Only on a fresh `onCreate` (`savedInstanceState == null`), not on rotation/recreation.
+- **`checkPlayUpdate` / `startPlayUpdate`** (Play In-App Updates, #208/#223): the app ships on
+  Google Play, so updates go through Play. A self-updater that downloads the APK from GitHub (#206)
+  needs `REQUEST_INSTALL_PACKAGES`, which Play rejected on upload, and Play forbids a store app
+  updating itself from outside the store anyway. On an install that didn't come from Play (GitHub
+  APK, `adb`) the `appUpdateInfo` task just fails and `updateAvailable` stays false. Instead of
+  blocking startup with an immediate full-screen prompt, `checkPlayUpdate` records the available
+  update in `updateAvailable` / `pendingUpdateInfo` so the waiting screen and About tab can surface
+  it without getting in the way of connecting to a Mac. Tapping the notice starts the `IMMEDIATE`
+  flow (falling back to the Play Store listing if the flow isn't available). Checked in `onResume`
+  (and after the update launcher returns) so returning from an update clears the indicator and an
+  already-started immediate update (`DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS`) resumes cleanly.
 - **`openPendingAccessory`**, `hasPermission` + the `IllegalArgumentException`/`SecurityException`
   catch around `openAccessory`: the Mac resets the device to end a session, so a re-delivered
   launch intent (recents after the process died) can name an attachment that's gone or lost its
@@ -95,6 +98,9 @@ Organized by file, in source order.
 - **`IndicatorLamp`**, the pulse reads `ANIMATOR_DURATION_SCALE` itself: an infinite transition
   with the system's "remove animations" setting on would otherwise still run. Read once per
   composition; flipping the setting takes effect the next time the idle screen shows.
+- **`MetaBlock`**, the update strip's palette (#223): uses `primaryContainer` and `primary`
+  (ink) rather than `tertiary` blue or `error` red so saturated color stays reserved for the
+  Indicator Lamp's connection state (see `DESIGN.md`, The Lamp Rule).
 - **`ReceiverScreen`**, `ConnectionUnstableBanner`'s `Alignment.BottomCenter`: the top of the
   screen already hosts `PeerSignalBanner` and `PerfHud` — bottom keeps this transient pill from
   fighting either for space when a resync happens to land alongside one of them.

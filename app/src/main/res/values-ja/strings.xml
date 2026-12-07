@@ -71,6 +71,10 @@
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">Macアプリ</string>
     <string name="update_check_button">Google Playでアップデートを確認</string>
+    <string name="update_available_title">アップデートがあります</string>
+    <string name="update_available_action">Google Playで更新</string>
+    <string name="update_available_about">Google Playに新しいバージョンがあります</string>
+    <string name="update_now_button">今すぐ更新</string>
     <string name="about_close">閉じる</string>
 
     <string-array name="changelog_v1_0_65">

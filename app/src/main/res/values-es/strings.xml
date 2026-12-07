@@ -71,6 +71,10 @@
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">App de Mac</string>
     <string name="update_check_button">Buscar actualizaciones en Google Play</string>
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_available_action">Actualizar en Google Play</string>
+    <string name="update_available_about">Hay una versión más reciente en Google Play</string>
+    <string name="update_now_button">Actualizar ahora</string>
     <string name="about_close">Cerrar</string>
 
     <string-array name="changelog_v1_0_65">

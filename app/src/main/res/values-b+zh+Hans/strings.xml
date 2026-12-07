@@ -71,6 +71,10 @@
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">Mac 应用</string>
     <string name="update_check_button">在 Google Play 检查更新</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_available_action">在 Google Play 更新</string>
+    <string name="update_available_about">Google Play 上有更新的版本</string>
+    <string name="update_now_button">立即更新</string>
     <string name="about_close">关闭</string>
 
     <string-array name="changelog_v1_0_65">

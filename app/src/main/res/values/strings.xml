@@ -72,6 +72,10 @@
     <string name="about_mac_app">Mac app</string>
     <string name="about_close">Close</string>
     <string name="update_check_button">Check for updates on Google Play</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_action">Update on Google Play</string>
+    <string name="update_available_about">A newer version is available on Google Play</string>
+    <string name="update_now_button">Update now</string>
 
     <string-array name="changelog_v1_0_65">
         <item>Settings now draws edge-to-edge like the rest of the app, and the app is slightly smaller.</item>

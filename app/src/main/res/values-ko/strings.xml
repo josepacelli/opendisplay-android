@@ -71,6 +71,10 @@
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">Mac 앱</string>
     <string name="update_check_button">Google Play에서 업데이트 확인</string>
+    <string name="update_available_title">업데이트 가능</string>
+    <string name="update_available_action">Google Play에서 업데이트</string>
+    <string name="update_available_about">Google Play에 새 버전이 있습니다</string>
+    <string name="update_now_button">지금 업데이트</string>
     <string name="about_close">닫기</string>
 
     <string-array name="changelog_v1_0_65">
