@@ -77,10 +77,11 @@
     <string name="update_now_button">Actualizar ahora</string>
     <string name="about_close">Cerrar</string>
 
-    <string-array name="changelog_v1_0_65">
-        <item>Los ajustes ahora ocupan toda la pantalla como el resto de la app, y la app pesa un poco menos.</item>
+    <string-array name="changelog_v1_0_66">
+        <item>Cuando hay una versión más reciente en Google Play, la pantalla de espera y Ajustes > Acerca de ahora muestran un aviso para que actualices cuando quieras, sin interrumpir el inicio de la app.</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>Los ajustes ahora ocupan toda la pantalla como el resto de la app, y la app pesa un poco menos.</item>
         <item>Aspecto refinado: panel de estado con marco y pulso de radar en la pantalla de espera, y contornos finos en el HUD de rendimiento, el menú flotante y los ajustes.</item>
         <item>Desplazarse con un dedo ahora es una opción en Ajustes.</item>
         <item>Los dispositivos sin hardware Wi-Fi ya pueden instalar la app.</item>

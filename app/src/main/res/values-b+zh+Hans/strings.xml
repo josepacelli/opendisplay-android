@@ -77,10 +77,11 @@
     <string name="update_now_button">立即更新</string>
     <string name="about_close">关闭</string>
 
-    <string-array name="changelog_v1_0_65">
-        <item>设置界面现在与应用其他界面一样全屏显示，应用体积也略有减小。</item>
+    <string-array name="changelog_v1_0_66">
+        <item>Google Play 有新版本时，不再在打开应用时打断你，而是在等待界面和设置 > 关于中显示提示，方便你随时更新。</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>设置界面现在与应用其他界面一样全屏显示，应用体积也略有减小。</item>
         <item>界面更精致：等待界面新增带边框的状态面板和雷达脉冲，性能 HUD、悬浮菜单和设置加入了细轮廓线。</item>
         <item>现在可以在设置中选择是否使用单指滚动。</item>
         <item>没有 Wi-Fi 硬件的设备现在也可以安装应用。</item>
