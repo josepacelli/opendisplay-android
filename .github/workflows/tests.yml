@@ -46,6 +46,3 @@ jobs:
 
       - name: Coverage verification
         run: ./gradlew jacocoCoverageVerification
-
-      - name: Build debug APK
-        run: ./gradlew assembleDebug
