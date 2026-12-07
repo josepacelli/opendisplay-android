@@ -1,20 +1,27 @@
 package io.github.josepacelli.opendisplay.ui
 
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -58,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -90,9 +98,15 @@ import kotlinx.coroutines.delay
  * safely use that space too.
  *
  * @param receiver the session this screen renders and forwards input to.
+ * @param updateAvailable whether Google Play reports a newer release ready to install.
+ * @param onUpdateClick called when the user taps an update prompt to start the Play update flow.
  */
 @Composable
-fun ReceiverScreen(receiver: PhoneReceiver) {
+fun ReceiverScreen(
+    receiver: PhoneReceiver,
+    updateAvailable: Boolean = false,
+    onUpdateClick: () -> Unit = {},
+) {
     val status by receiver.status.collectAsState()
     val connected by receiver.connected.collectAsState()
     val peerSignal by receiver.peerSignal.collectAsState()
@@ -183,6 +197,8 @@ fun ReceiverScreen(receiver: PhoneReceiver) {
                 status = status,
                 deviceName = serviceName,
                 addressHint = remember(status) { receiver.localAddressHint() },
+                updateAvailable = updateAvailable,
+                onUpdateClick = onUpdateClick,
                 onSettingsClick = {
                     settingsInitialTab = SETTINGS_TAB_GENERAL
                     showSettings = true
@@ -231,7 +247,13 @@ fun ReceiverScreen(receiver: PhoneReceiver) {
     }
 
     if (showSettings) {
-        SettingsDialog(receiver = receiver, initialTab = settingsInitialTab, onDismiss = { showSettings = false })
+        SettingsDialog(
+            receiver = receiver,
+            initialTab = settingsInitialTab,
+            updateAvailable = updateAvailable,
+            onUpdateClick = onUpdateClick,
+            onDismiss = { showSettings = false },
+        )
     }
 }
 
@@ -263,6 +285,8 @@ private fun lampStateFor(status: String): LampState = when (status) {
  * @param status human-readable listener status, shown next to the lamp.
  * @param deviceName the name this device advertises over mDNS.
  * @param addressHint this device's local `ip:port`, or `null` when there's no usable network.
+ * @param updateAvailable whether a newer version is available on Google Play.
+ * @param onUpdateClick called when the update strip inside the readout plaque is tapped.
  * @param onSettingsClick called when the Settings button is tapped.
  * @param onAboutClick called when the About button is tapped.
  */
@@ -271,6 +295,8 @@ private fun IdleContent(
     status: String,
     deviceName: String,
     addressHint: String?,
+    updateAvailable: Boolean,
+    onUpdateClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit,
 ) {
@@ -298,7 +324,7 @@ private fun IdleContent(
                             gap = if (short) 16.dp else 40.dp,
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        MetaBlock(addressHint)
+                        MetaBlock(addressHint, updateAvailable, onUpdateClick)
                     }
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                         Grille(modifier = Modifier.matchParentSize())
@@ -324,7 +350,7 @@ private fun IdleContent(
                     Spacer(modifier = Modifier.height(40.dp))
                     Steps()
                     Spacer(modifier = Modifier.height(24.dp))
-                    MetaBlock(addressHint)
+                    MetaBlock(addressHint, updateAvailable, onUpdateClick)
                     Spacer(modifier = Modifier.height(32.dp))
                     IdleButtons(onSettingsClick, onAboutClick, modifier = Modifier.align(Alignment.End))
                     Spacer(modifier = Modifier.height(32.dp))
@@ -470,10 +496,17 @@ private fun StepRow(number: Int, text: String) {
 }
 
 /** Network address and version inside a compact hardware readout plaque, in tabular figures so
- * the numbers line up.
- * @param addressHint this device's `ip:port`, or `null`. */
+ * the numbers line up. When Google Play has a newer release ready, an integrated tappable strip
+ * appears underneath on the same plaque so the notice sits right next to the installed version.
+ * @param addressHint this device's `ip:port`, or `null`.
+ * @param updateAvailable whether a newer version is available on Google Play.
+ * @param onUpdateClick called when the user taps the update strip. */
 @Composable
-private fun MetaBlock(addressHint: String?) {
+private fun MetaBlock(
+    addressHint: String?,
+    updateAvailable: Boolean,
+    onUpdateClick: () -> Unit,
+) {
     val context = LocalContext.current
     val versionName = remember {
         @Suppress("DEPRECATION")
@@ -485,32 +518,79 @@ private fun MetaBlock(addressHint: String?) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = MaterialTheme.shapes.medium,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(34.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+        Column(modifier = Modifier.width(IntrinsicSize.Max)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_wifi),
-                    contentDescription = stringResource(R.string.settings_section_network),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(18.dp),
-                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_wifi),
+                        contentDescription = stringResource(R.string.settings_section_network),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(text = addressHint ?: "—", style = numbers, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        text = versionName?.let { stringResource(R.string.about_version, it) }
+                            ?: stringResource(R.string.about_version_unknown),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(text = addressHint ?: "—", style = numbers, color = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    text = versionName?.let { stringResource(R.string.about_version, it) }
-                        ?: stringResource(R.string.about_version_unknown),
-                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            AnimatedVisibility(
+                visible = updateAvailable,
+                enter = fadeIn(tween(200)) + expandVertically(tween(200)),
+                exit = fadeOut(tween(150)) + shrinkVertically(tween(150)),
+            ) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable(role = Role.Button, onClick = onUpdateClick)
+                            .heightIn(min = 52.dp)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_update),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.update_available_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                            Text(
+                                text = stringResource(R.string.update_available_action),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

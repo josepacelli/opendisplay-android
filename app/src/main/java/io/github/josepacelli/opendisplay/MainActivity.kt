@@ -22,6 +22,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -38,6 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
@@ -103,24 +106,67 @@ class MainActivity : ComponentActivity() {
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    private val playUpdateLauncher =
-        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
+    private val appUpdateManager: AppUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
 
-    /** Asks Google Play whether a newer version is published and, if so, hands over to Play's own
-     * full-screen update flow (download, install, restart). */
+    /** Update info returned by Google Play, kept until the user taps the update prompt. */
+    private var pendingUpdateInfo: AppUpdateInfo? = null
+
+    /** Whether Google Play reports a newer release ready to install. */
+    private var updateAvailable by mutableStateOf(false)
+
+    private val playUpdateLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+            pendingUpdateInfo = null
+            checkPlayUpdate()
+        }
+
+    /** Asks Google Play whether a newer version is published and records the result so the UI
+     * can surface a non-blocking update prompt instead of interrupting startup. Resumes an
+     * immediate flow that the user already started if the app returns mid-update. */
     private fun checkPlayUpdate() {
-        val manager = AppUpdateManagerFactory.create(this)
-        manager.appUpdateInfo.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
-                info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-            ) {
-                manager.startUpdateFlowForResult(
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+            val immediateAllowed = info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+            when (info.updateAvailability()) {
+                UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> if (immediateAllowed) {
+                    pendingUpdateInfo = null
+                    appUpdateManager.startUpdateFlowForResult(
+                        info,
+                        playUpdateLauncher,
+                        AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE),
+                    )
+                }
+                UpdateAvailability.UPDATE_AVAILABLE -> {
+                    pendingUpdateInfo = if (immediateAllowed) info else null
+                    updateAvailable = true
+                }
+                else -> {
+                    pendingUpdateInfo = null
+                    updateAvailable = false
+                }
+            }
+        }
+    }
+
+    /** Starts Google Play's in-app update flow for the pending release, falling back to opening
+     * the app's Play Store listing if the flow isn't available. */
+    private fun startPlayUpdate() {
+        val info = pendingUpdateInfo
+        if (info != null) {
+            pendingUpdateInfo = null
+            val started = runCatching {
+                appUpdateManager.startUpdateFlowForResult(
                     info,
                     playUpdateLauncher,
                     AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE),
                 )
-            }
+            }.getOrDefault(false)
+            if (started) return
         }
+        val storeIntent = Intent(
+            Intent.ACTION_VIEW,
+            "https://play.google.com/store/apps/details?id=$packageName".toUri(),
+        )
+        runCatching { startActivity(storeIntent) }
     }
 
     /** The cable arrived while the app was already open (see `singleTop`).
@@ -184,7 +230,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestNotificationPermissionIfNeeded()
-        if (savedInstanceState == null) checkPlayUpdate()
 
         ContextCompat.registerReceiver(
             this,
@@ -227,10 +272,21 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(receiver) {
                         receiver.pipEnabled.collect { pipEnabled = it }
                     }
-                    ReceiverScreen(receiver = receiver)
+                    ReceiverScreen(
+                        receiver = receiver,
+                        updateAvailable = updateAvailable,
+                        onUpdateClick = ::startPlayUpdate,
+                    )
                 }
             }
         }
+    }
+
+    /** Refreshes Play's update status when returning to the app, clearing the notice after an
+     * update or resuming an in-app flow the user already kicked off. */
+    override fun onResume() {
+        super.onResume()
+        checkPlayUpdate()
     }
 
     /** Rotation/multi-window changes handled in-place (`android:configChanges` in the

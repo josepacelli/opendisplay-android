@@ -125,11 +125,19 @@ const val SETTINGS_TAB_CHANGELOG = 3
  *
  * @param receiver the session whose settings are shown/edited.
  * @param initialTab which tab is selected when the screen opens — one of the `SETTINGS_TAB_*` constants.
+ * @param updateAvailable whether Google Play reports a newer release ready to install.
+ * @param onUpdateClick called when the user taps the update button in the About tab.
  * @param onDismiss called when the screen should close (back press/gesture).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsDialog(receiver: PhoneReceiver, initialTab: Int = SETTINGS_TAB_GENERAL, onDismiss: () -> Unit) {
+fun SettingsDialog(
+    receiver: PhoneReceiver,
+    initialTab: Int = SETTINGS_TAB_GENERAL,
+    updateAvailable: Boolean = false,
+    onUpdateClick: () -> Unit = {},
+    onDismiss: () -> Unit,
+) {
     val currentName by receiver.serviceName.collectAsState()
     val connected by receiver.connected.collectAsState()
     val showNotification by receiver.showNotification.collectAsState()
@@ -200,7 +208,10 @@ fun SettingsDialog(receiver: PhoneReceiver, initialTab: Int = SETTINGS_TAB_GENER
                             connectedMenuIdleSeconds = connectedMenuIdleSeconds,
                             onConnectedMenuIdleSecondsChange = receiver::setConnectedMenuIdleSeconds,
                         )
-                        SETTINGS_TAB_ABOUT -> AboutTab()
+                        SETTINGS_TAB_ABOUT -> AboutTab(
+                            updateAvailable = updateAvailable,
+                            onUpdateClick = onUpdateClick,
+                        )
                         else -> ChangelogTab()
                     }
                 }
@@ -428,13 +439,15 @@ private fun DetailsTab(connected: Boolean, addressHint: String?, addressUnavaila
     }
 }
 
-/** "About" tab: app icon, tagline, version/license, a link to this app's Google Play page (where
- * updates show up, #208), and links to this client's repo and the Mac sender's site. Merged back
- * into [SettingsDialog] as a tab (issue #112) — was the standalone `AboutDialog` split out in
- * issue #48 to keep the (then single-column) dialog from getting too long; tabs make that no
- * longer a concern. */
+/** "About" tab: app icon, tagline, version/license, a Google Play update action (showing when a
+ * newer version is ready, or linking to the Play listing otherwise, #208/#223), and links to this
+ * client's repo and the Mac sender's site. Merged back into [SettingsDialog] as a tab (issue #112)
+ * — was the standalone `AboutDialog` split out in issue #48 to keep the (then single-column) dialog
+ * from getting too long; tabs make that no longer a concern.
+ * @param updateAvailable whether Google Play reports a newer release ready to install.
+ * @param onUpdateClick called when the user taps the update action while an update is available. */
 @Composable
-private fun AboutTab() {
+private fun AboutTab(updateAvailable: Boolean, onUpdateClick: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val versionName = remember {
@@ -496,15 +509,48 @@ private fun AboutTab() {
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Button(
-                    onClick = {
-                        uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(R.string.update_check_button))
+                if (updateAvailable) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_update),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.update_available_about),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = onUpdateClick,
+                        modifier = Modifier.heightIn(min = 52.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_update),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.update_now_button))
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Button(
+                        onClick = {
+                            uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
+                        },
+                        modifier = Modifier.heightIn(min = 52.dp),
+                    ) {
+                        Text(stringResource(R.string.update_check_button))
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
