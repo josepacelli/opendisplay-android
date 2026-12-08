@@ -79,10 +79,11 @@
     <string name="update_now_button">今すぐ更新</string>
     <string name="about_close">閉じる</string>
 
-    <string-array name="changelog_v1_0_66">
-        <item>Google Playに新しいバージョンがあるとき、起動時に画面をさえぎる代わりに、待機画面と設定 > 情報に通知を表示し、好きなタイミングで更新できるようになりました。</item>
+    <string-array name="changelog_v1_0_67">
+        <item>情報タブに、GitHubでプロジェクトにスターを付けるボタンと、Google Playでアプリを評価するボタンを追加しました。</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>Google Playに新しいバージョンがあるとき、起動時に画面をさえぎる代わりに、待機画面と設定 > 情報に通知を表示し、好きなタイミングで更新できるようになりました。</item>
         <item>設定画面もアプリの他の画面と同じく全画面で表示されるようになり、アプリのサイズが少し小さくなりました。</item>
         <item>見た目を整えました。待機画面にフレーム付きのステータスパネルとレーダーのパルスを追加し、パフォーマンスHUD、フローティングメニュー、設定に細い枠線を付けました。</item>
         <item>1本指でのスクロールを設定でオン／オフできるようになりました。</item>

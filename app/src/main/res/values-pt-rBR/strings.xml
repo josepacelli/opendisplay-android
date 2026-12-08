@@ -79,10 +79,11 @@
     <string name="update_now_button">Atualizar agora</string>
     <string name="about_close">Fechar</string>
 
-    <string-array name="changelog_v1_0_66">
-        <item>Quando há uma versão mais atual no Google Play, a tela de espera e Configurações > Sobre agora mostram um aviso pra você atualizar na hora que quiser, sem interromper a abertura do app.</item>
+    <string-array name="changelog_v1_0_67">
+        <item>A aba Sobre agora tem botões pra dar estrela no projeto no GitHub e avaliar o app na Google Play.</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>Quando há uma versão mais atual no Google Play, a tela de espera e Configurações > Sobre agora mostram um aviso pra você atualizar na hora que quiser, sem interromper a abertura do app.</item>
         <item>As configurações agora ocupam a tela inteira como o resto do app, e o app ficou um pouco menor.</item>
         <item>Visual refinado: painel de status com moldura e pulso de radar na tela de espera, e contornos finos no HUD de desempenho, no menu flutuante e nas configurações.</item>
         <item>Rolar com um dedo agora é uma opção nas Configurações.</item>
