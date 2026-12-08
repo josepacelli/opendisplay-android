@@ -70,6 +70,8 @@
     <string name="about_version_unknown">OpenDisplay · GPL-3.0</string>
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">Mac 앱</string>
+    <string name="about_star_github">GitHub에서 별표 누르기</string>
+    <string name="about_rate_play">Google Play에서 평가하기</string>
     <string name="update_check_button">Google Play에서 업데이트 확인</string>
     <string name="update_available_title">업데이트 가능</string>
     <string name="update_available_action">Google Play에서 업데이트</string>

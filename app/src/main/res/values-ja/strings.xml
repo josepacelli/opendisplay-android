@@ -70,6 +70,8 @@
     <string name="about_version_unknown">OpenDisplay · GPL-3.0</string>
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">Macアプリ</string>
+    <string name="about_star_github">GitHubでスターを付ける</string>
+    <string name="about_rate_play">Google Playで評価する</string>
     <string name="update_check_button">Google Playでアップデートを確認</string>
     <string name="update_available_title">アップデートがあります</string>
     <string name="update_available_action">Google Playで更新</string>

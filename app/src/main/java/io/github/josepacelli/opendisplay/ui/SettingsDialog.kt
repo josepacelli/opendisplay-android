@@ -99,6 +99,7 @@ private const val BANNER_ASPECT_RATIO = 1600f / 639f
 const val SETTINGS_TAB_DETAILS = 0
 const val SETTINGS_TAB_GENERAL = 1
 const val SETTINGS_TAB_ABOUT = 2
+private const val GITHUB_REPO_URL = "https://github.com/josepacelli/opendisplay-android"
 const val SETTINGS_TAB_CHANGELOG = 3
 
 /**
@@ -450,6 +451,7 @@ private fun DetailsTab(connected: Boolean, addressHint: String?, addressUnavaila
 private fun AboutTab(updateAvailable: Boolean, onUpdateClick: () -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val playListingUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
     val versionName = remember {
         @Suppress("DEPRECATION")
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
@@ -545,7 +547,7 @@ private fun AboutTab(updateAvailable: Boolean, onUpdateClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(20.dp))
                     Button(
                         onClick = {
-                            uriHandler.openUri("https://play.google.com/store/apps/details?id=${context.packageName}")
+                            uriHandler.openUri(playListingUrl)
                         },
                         modifier = Modifier.heightIn(min = 52.dp),
                     ) {
@@ -557,8 +559,21 @@ private fun AboutTab(updateAvailable: Boolean, onUpdateClick: () -> Unit) {
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(
+                        onClick = { uriHandler.openUri(GITHUB_REPO_URL) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.about_star_github)) }
+                    OutlinedButton(
+                        onClick = { uriHandler.openUri(playListingUrl) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.about_rate_play)) }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
                         onClick = {
-                            uriHandler.openUri("https://github.com/josepacelli/opendisplay-android")
+                            uriHandler.openUri(GITHUB_REPO_URL)
                         },
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) { Text(stringResource(R.string.about_github)) }
