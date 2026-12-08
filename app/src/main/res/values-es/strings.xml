@@ -70,6 +70,8 @@
     <string name="about_version_unknown">OpenDisplay · GPL-3.0</string>
     <string name="about_github">GitHub</string>
     <string name="about_mac_app">App de Mac</string>
+    <string name="about_star_github">Dar estrella en GitHub</string>
+    <string name="about_rate_play">Valorar en Google Play</string>
     <string name="update_check_button">Buscar actualizaciones en Google Play</string>
     <string name="update_available_title">Actualización disponible</string>
     <string name="update_available_action">Actualizar en Google Play</string>
