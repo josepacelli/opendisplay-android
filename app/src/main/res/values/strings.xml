@@ -79,10 +79,11 @@
     <string name="update_available_about">A newer version is available on Google Play</string>
     <string name="update_now_button">Update now</string>
 
-    <string-array name="changelog_v1_0_66">
-        <item>When a newer version is on Google Play, the waiting screen and Settings > About now show a notice so you can update when you\'re ready instead of being interrupted at startup.</item>
+    <string-array name="changelog_v1_0_67">
+        <item>The About tab now has buttons to star the project on GitHub and rate the app on Google Play.</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>When a newer version is on Google Play, the waiting screen and Settings > About now show a notice so you can update when you\'re ready instead of being interrupted at startup.</item>
         <item>Settings now draws edge-to-edge like the rest of the app, and the app is slightly smaller.</item>
         <item>Refined look: a framed status panel and radar pulse on the waiting screen, and thin outlines on the performance HUD, floating menu and settings.</item>
         <item>Scrolling with one finger is now an option in Settings.</item>
