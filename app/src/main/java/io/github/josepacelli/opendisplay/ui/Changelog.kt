@@ -25,6 +25,6 @@ private const val CHANGELOG_OLDER_RANGE_RES = R.array.changelog_older_versions
  * `strings.xml` locales) with its range upper bound advanced. Condensed from the actual GitHub
  * release notes (`gh release view vX.X.X`). */
 val CHANGELOG_ENTRIES = listOf(
-    ChangelogEntry("1.0.67", "2026-12-08", R.array.changelog_v1_0_67),
-    ChangelogEntry("0.0.37 – 1.0.66", "", CHANGELOG_OLDER_RANGE_RES),
+    ChangelogEntry("1.0.68", "2026-12-21", R.array.changelog_v1_0_68),
+    ChangelogEntry("0.0.37 – 1.0.67", "", CHANGELOG_OLDER_RANGE_RES),
 )
