@@ -2,7 +2,7 @@
 agp = "9.5.3"
 # AGP 9's built-in Kotlin support brings KGP onto the classpath itself
 # (2.2.10+); this only pins the separately-required Compose Compiler plugin.
-kotlinCompose = "2.3.20"
+kotlinCompose = "2.5.0"
 coreKtx = "1.17.0"
 lifecycleRuntimeKtx = "2.9.2"
 activityCompose = "1.10.1"
