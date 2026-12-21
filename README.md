@@ -4,6 +4,7 @@
 
 [![Tests](https://github.com/josepacelli/opendisplay-android/actions/workflows/tests.yml/badge.svg)](https://github.com/josepacelli/opendisplay-android/actions/workflows/tests.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Google Play](https://img.shields.io/badge/Google%20Play-install-3DDC84?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.josepacelli.opendisplay)
 [![GitHub stars](https://img.shields.io/github/stars/josepacelli/opendisplay-android?style=flat)](https://github.com/josepacelli/opendisplay-android/stargazers)
 
 **Turn your spare Android tablet into a second monitor for your Mac** — free, open source, no
@@ -17,8 +18,8 @@ official app, with no changes required on the Mac side.
 
 [Website & download](https://opendisplay.jpmo.dev.br) ·
 [How it works](#how-it-works) · [Screenshots](#screenshots) · [Features](#features) ·
-[Compare](#compare) · [Install](#install) · [Build](#build) · [Usage](#usage) ·
-[License](#license)
+[Compare](#compare) · [Install](#install) · [Usage](#usage) · [Build](#build) ·
+[Star History](#star-history) · [License](#license)
 
 The original OpenDisplay project only ships an iOS/iPadOS client. This repository is the Android
 version: the wire protocol, framing and Annex-B handling are ported from the upstream Swift
@@ -54,14 +55,17 @@ mirroring, the Mac's Displays panel) on the [website](https://opendisplay.jpmo.d
 - Pinch to zoom into the video and, once zoomed, drag with three fingers to pan around it — both
   client-side (no wire protocol change) and touch still lands on the right spot on the Mac while
   zoomed. Both can be turned off in Settings.
+- Stylus support, including tilt.
 - Overlaid remote cursor (dot or decoded sprite, mirroring the Mac's cursor).
 - Foreground service: the connection survives the app going to background and resumes correctly
   after unlocking the screen.
 - Auto-enters Picture-in-Picture when you leave the app while connected — same as Netflix/Prime
   Video — so the video keeps playing in a floating window while you use something else.
-- Editable mDNS name; the settings screen also shows this device's own address for troubleshooting.
-- Optional performance HUD (fps, end-to-end latency, RTT).
-- Adaptive UI (Jetpack Compose) for phone and tablet.
+- Editable mDNS name, manual IP:port connection as a fallback, and this device's own address in
+  Settings for troubleshooting.
+- Optional performance HUD (fps, end-to-end latency, RTT), with a configurable corner.
+- In-app "What's new" changelog and an update banner when the Mac asks for a newer version.
+- Adaptive UI (Jetpack Compose, edge-to-edge) for phone and tablet, in 7 languages.
 
 ## Compare
 
@@ -77,10 +81,7 @@ For using an Android tablet as an external monitor, against the best-known alter
 
 ## Requirements
 
-- Android 8.0 (API 26) or higher. **v0.0.7 and earlier crash on launch on Android 12–13
-  (API 30-33)** — `WindowMetrics.getDensity()` was gated behind the wrong API level; fixed in
-  v0.0.8, use that or newer (reported by [@gaeaearth](https://github.com/gaeaearth), fixed by
-  [@edoardomich](https://github.com/edoardomich) in [#5](https://github.com/josepacelli/opendisplay-android/pull/5)).
+- Android 8.0 (API 26) or higher.
 - Same WiFi network as the Mac, or a USB cable (see below).
 - The original [OpenDisplay](https://github.com/peetzweg/opendisplay) Mac app, unmodified.
 - Tested on real hardware (Samsung Galaxy Tab S9 FE+ and Galaxy Note10+/Tab S7+, Android 12
@@ -90,7 +91,8 @@ For using an Android tablet as an external monitor, against the best-known alter
 
 [<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=io.github.josepacelli.opendisplay)
 
-OpenDisplay Android is on [Google Play](https://play.google.com/store/apps/details?id=io.github.josepacelli.opendisplay).
+Google Play is the only distribution channel. Past GitHub Releases were removed; the old tags
+stay in the repo.
 
 ## Build
 
@@ -102,9 +104,16 @@ adb logcat -s OpenDisplay:*      # app logs
 
 Requires the Android SDK installed, with `ANDROID_HOME`/`local.properties` pointing to it.
 
-To produce a signed release APK, set up a release keystore and a `keystore.properties` file at
-the repo root (both kept out of version control) — see `app/build.gradle.kts` for the expected
-format, then run `./gradlew assembleRelease`.
+Unit tests and the 95% line-coverage gate that CI enforces:
+
+```sh
+./gradlew testDebugUnitTest
+./gradlew jacocoCoverageVerification
+```
+
+For a signed release bundle, set up a release keystore and a `keystore.properties` file at the
+repo root (both kept out of version control) — see `app/build.gradle.kts` for the expected
+format, then run `./gradlew bundleRelease`.
 
 ## Usage
 
