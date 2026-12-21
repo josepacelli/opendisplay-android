@@ -162,6 +162,16 @@ One-person side project, built evenings and weekends, not a company. If it saved
 a monitor, [a tip on Ko-fi](https://ko-fi.com/Q3D5259MWT) helps keep it maintained and free for
 everyone.
 
+## Star History
+
+<a href="https://star-history.com/#josepacelli/opendisplay-android&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=josepacelli/opendisplay-android&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=josepacelli/opendisplay-android&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=josepacelli/opendisplay-android&type=Date" />
+  </picture>
+</a>
+
 ## License
 
 GPL-3.0, the same license as the original project. See [`LICENSE`](LICENSE) and
