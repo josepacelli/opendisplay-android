@@ -8,7 +8,7 @@ description: Reference for the OpenDisplay wire protocol (pv 3) that this Androi
 **Source of truth: upstream `PROTOCOL.md`** in `peetzweg/opendisplay` (normative for `pv <= 3`,
 RFC 2119 wording), plus `COMPATIBILITY.md` for how it evolves. This skill is a summary plus the
 Android implementation status; when they disagree, PROTOCOL.md wins and this file is stale.
-Last checked against upstream commit `45bae1f` (v1.30.3, 2026-11-14); §2.3 (USB/AOA) added 2026-10-24.
+Last checked against upstream commit `02f97e3` (2026-12-18, latest release v1.37.1); §2.3 (USB/AOA) added 2026-10-24.
 
 ```sh
 git clone --depth 1 https://github.com/peetzweg/opendisplay.git /tmp/opendisplay-upstream
@@ -149,6 +149,14 @@ optional.
 | `streamConfig` | `codec`, `width`, `height`, `framesPerSecond` | Not handled (ignored as unknown). Absent or ignored = legacy H.264, which is all we decode. |
 | `power` | `action` | Ignored: we never list `hello.power`. |
 | `stats` | free-form | Logged as `MAC-STATS`. |
+| `portalLeave`/`Move`/`Button`/`Scroll`/`Key`/`Gesture`/`Cancel` | §6.8 | Never received: we send no `portal` offer. Ignored as unknown. |
+
+### Input portal (§6.8, additive, `pv` 3, 2026-12-10)
+
+Lets the Mac's mouse and keyboard drive the receiver's own desktop, for receivers that are
+computers (Mac), over the direct host-to-host cable only. The receiver opts in with `portal`
+(`edges`), then sends `portalEnter`/`portalAlive`. A sender that got no offer MUST NOT send any
+`portal*` message. **Android never offers it**: nothing to implement.
 
 ### UDP cursor side channel (§6.3)
 
@@ -216,6 +224,7 @@ object WireProtocol {
 | `hello.videoCaps` / HEVC / `streamConfig` | Not offered / ignored | Optional, legacy H.264 |
 | `proximity`, receiver `stats` | Not sent | Optional |
 | `addrs`, `power` | Never sent | Mac-receiver only by design |
+| `portal*` (§6.8) | Never offered | Mac-receiver only by design |
 | Bindings | WiFi, AOA accessory (§2.3), `adb forward` loopback | AOA is normative; forward is allowed by §2 |
 
 ## Mac-side behavior worth knowing
