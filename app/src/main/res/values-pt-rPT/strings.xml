@@ -79,10 +79,11 @@
     <string name="update_now_button">Atualizar agora</string>
     <string name="about_close">Fechar</string>
 
-    <string-array name="changelog_v1_0_68">
+    <string-array name="changelog_v1_0_69">
         <item>Bibliotecas internas e ferramentas de compilação atualizadas.</item>
     </string-array>
     <string-array name="changelog_older_versions">
+        <item>Bibliotecas internas e ferramentas de compilação atualizadas.</item>
         <item>O separador Acerca de passa a ter botões para dar estrela ao projeto no GitHub e avaliar a app na Google Play.</item>
         <item>Quando há uma versão mais recente no Google Play, o ecrã de espera e Definições > Acerca de passam a mostrar um aviso para atualizar quando quiser, sem interromper a abertura da app.</item>
         <item>As definições passam a ocupar o ecrã todo como o resto da app, e a app ficou um pouco mais pequena.</item>
